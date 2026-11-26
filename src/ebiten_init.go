@@ -29,7 +29,7 @@ func (g *Game) Layout(outsideWidth, outsideHeight int) (screenWidth, screenHeigh
 }
 
 func initialise() *Game {
-	// init stuff
+	// load font to memory
 	for i := range FONT {
 		memory[i] = FONT[i]
 	}
