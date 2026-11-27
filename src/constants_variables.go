@@ -1,8 +1,10 @@
 package main
 
+import "github.com/hajimehoshi/ebiten/v2"
+
 // ---- CONSTANTS AND VARIABLES ----
 // no. of instructions executed per second
-const INSTRUCTION_SPEED = 700
+var INSTRUCTION_SPEED = 700
 
 // 4 KB memory
 const MEMORY_SIZE = 4096
@@ -15,8 +17,8 @@ const BEEP_FREQUENCY = 440
 const SAMPLE_RATE = 48000
 
 // timers
-var delayTimer = float64(0.00)
-var soundTimer = float64(0.00)
+var delayTimer = uint8(0)
+var soundTimer = uint8(0)
 
 // program counter to track which instruction are we on
 var PC uint16
@@ -29,11 +31,69 @@ var memory [MEMORY_SIZE]byte
 var register [16]uint8
 var Iregister uint16
 
-// CHIP INTERPRETER VERSION, 
+// CHIP INTERPRETER VERSION,
 // 0 default chip8
 // 1 for chip48 and super chip
 // affects how certain instructions are done
 // ONLY Change if your program breaks for chip8
 var CHIP_VERSION uint8
+
+// valid keys
+var keysToHex = map[ebiten.Key]uint8{
+	ebiten.KeyX: 0x0,
+	ebiten.Key1: 0x1,
+	ebiten.Key2: 0x2,
+	ebiten.Key3: 0x3,
+	ebiten.KeyQ: 0x4,
+	ebiten.KeyW: 0x5,
+	ebiten.KeyE: 0x6,
+	ebiten.KeyZ: 0x7,
+	ebiten.KeyS: 0x8,
+	ebiten.KeyD: 0x9,
+	ebiten.KeyA: 0xA,
+	ebiten.KeyC: 0xB,
+	ebiten.Key4: 0xC,
+	ebiten.KeyR: 0xD,
+	ebiten.KeyF: 0xE,
+	ebiten.KeyV: 0xF,
+}
+var hexToKeys = map[uint8]ebiten.Key{
+	0x0: ebiten.KeyX,
+	0x1: ebiten.Key1,
+	0x2: ebiten.Key2,
+	0x3: ebiten.Key3,
+	0x4: ebiten.KeyQ,
+	0x5: ebiten.KeyW,
+	0x6: ebiten.KeyE,
+	0x7: ebiten.KeyZ,
+	0x8: ebiten.KeyS,
+	0x9: ebiten.KeyD,
+	0xA: ebiten.KeyA,
+	0xB: ebiten.KeyC,
+	0xC: ebiten.Key4,
+	0xD: ebiten.KeyR,
+	0xE: ebiten.KeyF,
+	0xF: ebiten.KeyV,
+}
+
+// FONT FILE
+var FONT = [80]byte{
+	0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
+	0x20, 0x60, 0x20, 0x20, 0x70, // 1
+	0xF0, 0x10, 0xF0, 0x80, 0xF0, // 2
+	0xF0, 0x10, 0xF0, 0x10, 0xF0, // 3
+	0x90, 0x90, 0xF0, 0x10, 0x10, // 4
+	0xF0, 0x80, 0xF0, 0x10, 0xF0, // 5
+	0xF0, 0x80, 0xF0, 0x90, 0xF0, // 6
+	0xF0, 0x10, 0x20, 0x40, 0x40, // 7
+	0xF0, 0x90, 0xF0, 0x90, 0xF0, // 8
+	0xF0, 0x90, 0xF0, 0x10, 0xF0, // 9
+	0xF0, 0x90, 0xF0, 0x90, 0x90, // A
+	0xE0, 0x90, 0xE0, 0x90, 0xE0, // B
+	0xF0, 0x80, 0x80, 0x80, 0xF0, // C
+	0xE0, 0x90, 0x90, 0x90, 0xE0, // D
+	0xF0, 0x80, 0xF0, 0x80, 0xF0, // E
+	0xF0, 0x80, 0xF0, 0x80, 0x80, // F
+}
 
 // ---- ----- ----

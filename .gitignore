@@ -8,6 +8,8 @@
 *.so
 *.dylib
 
+chip8
+chip8.exe
 # Test binary, built with `go test -c`
 *.test
 
@@ -32,3 +34,4 @@ go.work.sum
 # .vscode/
 Maze-Generator-Solver
 roms/test_opcode.ch8
+roms/BC_test.ch8
