@@ -2,7 +2,7 @@ package main
 
 import "fmt"
 
-func display(X uint8, Y uint8, N uint8, g *Game) {
+func draw(X uint8, Y uint8, N uint8, g *Game) {
 	coordX, coordY := register[X]%64, register[Y]%32
 	register[0xf] = 0
 	pixelValues := g.pixelValues

@@ -2,8 +2,6 @@ package main
 
 import "fmt"
 
-
-
 func fetch() (instruction uint16) {
 
 	if PC < uint16(len(memory)) {
@@ -38,27 +36,71 @@ func decodeAndExecute(instruction uint16, g *Game) {
 	NNN := uint16(uint16(nibble[1])<<8) | (uint16(NN))
 	fmt.Printf("DEBUG: NN %04x, NNN %04x\n", NN, NNN)
 
-
 	// Execute
 	// complex instructions abstracted to their own function
+	// 0nnn SKIPPED
 	switch nibble[0] {
 	case 0x0:
-		fmt.Println(("DEBUG: clear"))
-		clear(g)
+		switch nibble[3] {
+		case 0x0:
+			// 00E0
+			fmt.Println("DEBUG: clear")
+			clear(g)
+		case 0xE:
+			// 00EE
+			// ONLY CALL THIS WHEN RETURNING FROM SOME OTHER SUBROUTINE
+			PC = stack[len(stack)-1]
+			fmt.Println("DEBUG: returning to PC ", PC)
+			stack = stack[:len(stack)-1]
+		}
 	case 0x1:
+		// 1NNN
 		fmt.Printf("DEBUG: jump to %d\n", NNN)
-		PC = uint16(NNN)	
+		PC = uint16(NNN)
+	case 0x2:
+		// 2NNN
+		fmt.Printf("DEBUG: put %d to stack, going to %d\n", PC, NNN)
+		stack = append(stack, PC)
+		PC = NNN
+	case 0x3:
+		// 3XNN
+		fmt.Printf("DEBUG: (equal)Skipping? ")
+		if register[X] == NN {
+			PC += 2
+			fmt.Printf("YES\n")
+		}
+	case 0x4:
+		// 4XNN
+		fmt.Printf("DEBUG: (not equal)Skipping? ")
+		if register[X] != NN {
+			PC += 2
+			fmt.Printf("YES\n")
+		}
+	case 0x5:
+		// 5XY0
+		fmt.Printf("DEBUG: is reg[X] == reg[Y]? ")
+		if register[X] == register[Y] {
+			PC += 2
+			fmt.Printf("YES\n")
+		}
 	case 0x6:
 		fmt.Printf("DEBUG: set reg %d value %d\n", X, NN)
 		register[X] = NN
 	case 0x7:
 		fmt.Printf("DEBUG: add to reg %d value %d\n", X, NN)
 		register[X] += NN
+	case 0x9:
+		// 9XY0
+		fmt.Printf("DEBUG: is reg[X] != reg[Y]? ")
+		if register[X] != register[Y] {
+			PC += 2
+			fmt.Printf("YES\n")
+		}
 	case 0xA:
 		fmt.Printf("DEBUG: set index reg %d\n", NNN)
 		Iregister = NNN
 	case 0xD:
 		fmt.Printf("DEBUG: draw pixel\n")
-		display(X, Y, N, g)
+		draw(X, Y, N, g)
 	}
 }

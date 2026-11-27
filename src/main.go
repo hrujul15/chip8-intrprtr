@@ -22,7 +22,7 @@ func main() {
 	}()
 
 	// Read file [add cmd line args LATER]
-	bin, err := os.ReadFile("../roms/IBM Logo.ch8")
+	bin, err := os.ReadFile("../roms/test_opcode.ch8")
 	if err != nil {
 		log.Fatal(err)
 	}
