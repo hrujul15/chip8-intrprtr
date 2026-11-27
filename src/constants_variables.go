@@ -29,4 +29,11 @@ var memory [MEMORY_SIZE]byte
 var register [16]uint8
 var Iregister uint16
 
+// CHIP INTERPRETER VERSION, 
+// 0 default chip8
+// 1 for chip48 and super chip
+// affects how certain instructions are done
+// ONLY Change if your program breaks for chip8
+var CHIP_VERSION uint8
+
 // ---- ----- ----

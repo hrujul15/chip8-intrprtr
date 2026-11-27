@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"math/rand"
+)
 
 func fetch() (instruction uint16) {
 
@@ -89,6 +92,11 @@ func decodeAndExecute(instruction uint16, g *Game) {
 	case 0x7:
 		fmt.Printf("DEBUG: add to reg %d value %d\n", X, NN)
 		register[X] += NN
+	// LOGICAL INSTRUCTIONS
+	case 0x8:
+		// 8XYN
+		fmt.Printf("DEBUG: Logical operations")
+		decode8XYN(X, Y, N)
 	case 0x9:
 		// 9XY0
 		fmt.Printf("DEBUG: is reg[X] != reg[Y]? ")
@@ -99,8 +107,23 @@ func decodeAndExecute(instruction uint16, g *Game) {
 	case 0xA:
 		fmt.Printf("DEBUG: set index reg %d\n", NNN)
 		Iregister = NNN
+	case 0xB:
+		if CHIP_VERSION == 0 {
+			fmt.Printf("DEBUG: jump to %d with offset %d\n", NNN, register[0])
+			PC = uint16(NNN + uint16(register[0]))
+		} else {
+			// chip48 modified this unintentionally :P
+			fmt.Printf("DEBUG: jump to %d with offset %d\n", NNN, register[X])
+			PC = uint16(NNN + uint16(register[X]))
+		}
+	case 0xC:
+		// CXNN
+		num := rand.Int31()
+		register[X] = uint8(num & int32(NN))
 	case 0xD:
 		fmt.Printf("DEBUG: draw pixel\n")
 		draw(X, Y, N, g)
+		// case 0xE:
+
 	}
 }

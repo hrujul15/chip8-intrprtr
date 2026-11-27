@@ -12,7 +12,8 @@ import (
 func main() {
 	// initialise ebitengine , standard boiler plate
 	g := initialise()
-
+	// change to 1 for chip48 or superchip behavior, default is chip8
+	CHIP_VERSION = 0
 	// Drawing loop
 	go func() {
 		if err := ebiten.RunGame(g); err != nil {

@@ -2,6 +2,56 @@ package main
 
 import "fmt"
 
+// for logical and arithmatic opcodes 8XYN
+func decode8XYN(X, Y, N uint8) {
+
+	switch N {
+	case 0x0:
+		register[X] = register[Y]
+	case 0x1:
+		register[X] |= register[Y]
+	case 0x2:
+		register[X] &= register[Y]
+	case 0x3:
+		register[X] ^= register[Y]
+	case 0x4:
+		result := uint16(register[X]) + uint16(register[Y])
+		if result > 255 {
+			register[0xf] = 1
+		} else {
+			register[0xf] = 0
+		}
+		register[X] = uint8(result % 256)
+	case 0x5:
+		result := int16(register[X]) - int16(register[Y])
+		if register[X] >= register[Y] {
+			register[0xf] = 1
+		} else {
+			register[0xf] = 0
+		}
+		register[X] = uint8((result + 256) % 256)
+	case 0x6:
+		if CHIP_VERSION == 0 {
+			register[X] = register[Y]
+		}
+		register[0xf] = register[X] & 0x1
+		register[X] >>= 1
+	case 0x7:
+		result := int16(register[Y]) - int16(register[X])
+		if register[Y] >= register[X] {
+			register[0xf] = 1
+		} else {
+			register[0xf] = 0
+		}
+		register[X] = uint8((result + 256) % 256)
+	case 0xE:
+		if CHIP_VERSION == 0 {
+			register[X] = register[Y]
+		}
+		register[0xf] = (register[X] & (1 << 7)) >> 7
+		register[X] <<= 1
+	}
+}
 func draw(X uint8, Y uint8, N uint8, g *Game) {
 	coordX, coordY := register[X]%64, register[Y]%32
 	register[0xf] = 0

@@ -31,3 +31,4 @@ go.work.sum
 # .idea/
 # .vscode/
 Maze-Generator-Solver
+roms/test_opcode.ch8
